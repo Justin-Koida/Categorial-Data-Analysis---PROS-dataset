@@ -1,0 +1,117 @@
+---
+title: "PROS Data Analysis"
+author: "Justin Koida, Julian Fiechter, Megan Kerner"
+format: 
+  html:
+    code-fold: true
+    code-line-numbers: true
+    code-tools: true
+    self-contained: true
+editor: visual
+execute:
+  message: false
+---
+
+# Importing
+
+```{r}
+library(ggplot2)
+library(dplyr)
+library(knitr)
+library(tidyr)
+library(kableExtra)
+```
+
+```{r}
+pros <- read.csv(here::here("data", "PROS.csv"))
+```
+
+
+
+
+# Part A
+
+
+
+# Part B
+
+## Quantitative Variables
+
+### Graphs
+
+### Summary Statistics
+
+```{r}
+pros |>
+  summarise(
+    AGE_mean = mean(AGE),
+    AGE_median = median(AGE),
+    AGE_sd = sd(AGE),
+
+    PSA_mean = mean(PSA),
+    PSA_median = median(PSA),
+    PSA_sd = sd(PSA),
+
+    VOL_mean = mean(VOL),
+    VOL_median = median(VOL),
+    VOL_sd = sd(VOL)
+  ) |>
+  pivot_longer(everything(),
+               names_to = c("Variable","Statistic"),
+               names_sep = "_") |>
+  pivot_wider(names_from = Statistic, values_from = value) |>
+  kable(digits = 2, caption = "Summary Statistics for Quantitative Variables") |>
+  kable_styling(full_width = FALSE, position = "center")
+```
+
+
+
+## Categorical Variables
+
+### Graphs
+
+```{r}
+pros |>
+  mutate(GLEASON = factor(GLEASON, levels = as.character(0:9), ordered = TRUE)) |>
+  ggplot(aes(x = GLEASON)) +
+  geom_bar(fill = "orange", color = "black") +
+  scale_x_discrete(drop = FALSE) +
+  labs(
+    title = "Distribution of Gleason Scores",
+    x = "Gleason Score",
+    y = "Count"
+  ) +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+```
+
+### Summary Statistics
+
+```{r}
+pros |>
+  select(CAPSULE, RACE, DPROS, DCAPS, GLEASON) |>
+  pivot_longer(cols = everything(),
+               names_to = "Variable",
+               values_to = "Category") |>
+  group_by(Variable, Category) |>
+  summarise(n = n(), .groups = "drop") |>
+  group_by(Variable) |>
+  mutate(Percent = round(100 * n / sum(n), 2)) |>
+  select(-n) |>
+  kable(caption = "Percentage Distribution of Categorical Variables") |>
+  kable_styling(full_width = FALSE, position = "center")
+```
+
+
+
+
+# Part C
+
+
+
+# Part D
+
+
+
+
+# Part E
