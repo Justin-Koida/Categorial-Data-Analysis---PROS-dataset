@@ -20,6 +20,7 @@ library(dplyr)
 library(knitr)
 library(tidyr)
 library(kableExtra)
+library(tidyverse)
 ```
 
 ```{r}
@@ -47,14 +48,15 @@ pros |>
     AGE_mean = mean(AGE),
     AGE_median = median(AGE),
     AGE_sd = sd(AGE),
-
     PSA_mean = mean(PSA),
     PSA_median = median(PSA),
     PSA_sd = sd(PSA),
-
     VOL_mean = mean(VOL),
     VOL_median = median(VOL),
-    VOL_sd = sd(VOL)
+    VOL_sd = sd(VOL),
+    Gleason_mean = mean(GLEASON),
+    Gleason_median = median(GLEASON),
+    Gleason_sd = sd(GLEASON)
   ) |>
   pivot_longer(everything(),
                names_to = c("Variable","Statistic"),
@@ -69,6 +71,26 @@ pros |>
 ## Categorical Variables
 
 ### Graphs
+```{r}
+pros |>
+  mutate(GLEASON = as.numeric(GLEASON)) |>
+  ggplot(aes(x = GLEASON)) +
+  geom_histogram(
+    binwidth = 1,
+    fill = "orange",
+    color = "black",
+    boundary = -0.5
+  ) +
+  scale_x_continuous(breaks = 0:9) +
+  labs(
+    title = "Distribution of Gleason Scores",
+    x = "Gleason Score",
+    y = "Count"
+  ) +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+```
+
 
 ```{r}
 pros |>
@@ -89,7 +111,7 @@ pros |>
 
 ```{r}
 pros |>
-  select(CAPSULE, RACE, DPROS, DCAPS, GLEASON) |>
+  select(CAPSULE, RACE, DPROS, DCAPS) |>
   pivot_longer(cols = everything(),
                names_to = "Variable",
                values_to = "Category") |>
@@ -102,6 +124,121 @@ pros |>
   kable_styling(full_width = FALSE, position = "center")
 ```
 
+```{r}
+ggplot(pros, aes(x = factor(CAPSULE,
+                            levels = c(0,1),
+                            labels = c("No Penetration", "Penetration")))) +
+  geom_bar(fill = "dodgerblue", color = "black") +
+  geom_text(stat = "count", aes(label = after_stat(count)), vjust = -0.3) +
+  labs(title = "Tumor Penetration of Prostatic Capsule (CAPSULE)",
+       x = "Capsule Penetration",
+       y = "Count") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+
+```
+
+
+```{r}
+ggplot(pros, aes(x = factor(RACE,
+                            levels = c(1,2),
+                            labels = c("White", "Black")))) +
+  geom_bar(fill = "dodgerblue", color = "black") +
+  geom_text(stat = "count", aes(label = after_stat(count)), vjust = -0.3) +
+  labs(title = "Patient Race (RACE)",
+       x = "Race",
+       y = "Count") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+
+```
+
+
+```{r}
+ggplot(pros, aes(x = factor(DPROS,
+                            levels = c(1,2,3,4),
+                            labels = c("No Nodule",
+                                       "Unilobar (Left)",
+                                       "Unilobar (Right)",
+                                       "Bilobar")))) +
+  geom_bar(fill = "dodgerblue", color = "black") +
+  geom_text(stat = "count", aes(label = after_stat(count)), vjust = -0.3) +
+  labs(title = "Digital Rectal Exam Results (DPROS)",
+       x = "Exam Result",
+       y = "Count") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5),
+        axis.text.x = element_text(angle = 20, hjust = 1))
+
+```
+
+
+```{r}
+ggplot(pros, aes(x = factor(DCAPS,
+                            levels = c(1,2),
+                            labels = c("No", "Yes")))) +
+  geom_bar(fill = "dodgerblue", color = "black") +
+  geom_text(stat = "count", aes(label = after_stat(count)), vjust = -0.3) +
+  labs(title = "Detection of Capsular Involvement in Rectal Exam (DCAPS)",
+       x = "Capsular Involvement",
+       y = "Count") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+
+```
+
+```{r}
+ggplot(pros, aes(x = AGE)) +
+  geom_histogram(bins = 30,
+                 fill = "skyblue",
+                 color = "black") +
+  labs(title = "Distribution of Age",
+       x = "Age (Years)",
+       y = "Count") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+
+```
+
+```{r}
+ggplot(pros, aes(x = PSA)) +
+  geom_histogram(bins = 30,
+                 fill = "skyblue",
+                 color = "black") +
+  labs(title = "Distribution of PSA Levels",
+       x = "PSA (mg/ml)",
+       y = "Count") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+
+```
+
+```{r}
+ggplot(pros, aes(x = VOL)) +
+  geom_histogram(bins = 30,
+                 fill = "skyblue",
+                 color = "black") +
+  labs(title = "Distribution of Tumor Volume",
+       x = expression("Tumor Volume (cm"^3*")"),
+       y = "Count") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+
+```
+
+```{r}
+ggplot(pros, aes(x = GLEASON)) +
+  geom_histogram(binwidth = 1,
+                 fill = "skyblue",
+                 color = "black",
+                 boundary = 0) +
+  labs(title = "Distribution of Gleason Scores",
+       x = "Gleason Score",
+       y = "Count") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+
+```
 
 
 
@@ -110,6 +247,10 @@ pros |>
 
 
 # Part D
+
+```{r}
+colMeans(pros[, c("AGE", "PSA", "VOL", "GLEASON")], na.rm = TRUE)
+```
 
 
 
